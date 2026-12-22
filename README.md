@@ -1,19 +1,17 @@
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ItsTheDemiGod/ItsTheDemiGod/output/card-dark.svg">
-  <img width="100%" alt="Demian Sharwin. B.Tech AI and ML student at Karunya Institute, Coimbatore, India. Works on health AI, audit tools and local LLM agents." src="https://raw.githubusercontent.com/ItsTheDemiGod/ItsTheDemiGod/output/card-light.svg">
-</picture>
+<img width="100%" alt="Demian Sharwin. B.Tech AI and ML student at Karunya Institute, Coimbatore, India. Works on health AI, LLM agents and full-stack apps." src="https://raw.githubusercontent.com/ItsTheDemiGod/ItsTheDemiGod/output/hero.svg">
 
-I build AI for healthcare, then test whether it really works. Some of it doesn't, and I publish that too.
+
+**I build AI for healthcare, then try to break it.** Sometimes it breaks, and I publish that too.
 
 [LinkedIn](https://linkedin.com/in/Itsdesh) &nbsp;·&nbsp; [CareBridge demo](https://itsthedemigod.github.io/carebridge/)
 
-## Selected work
+## 🕹️ Pick a project
 
 <table>
 <tr>
 <td width="50%" valign="top">
 
-### [HemoSight](https://github.com/ItsTheDemiGod/HemoSight)
+<a href="https://github.com/ItsTheDemiGod/HemoSight"><img width="100%" alt="HemoSight" src="https://raw.githubusercontent.com/ItsTheDemiGod/ItsTheDemiGod/output/tile-hemosight.svg"></a>
 
 Can a photo of your eyelid or a fingertip sensor reveal anaemia? I tried six approaches, and none beat a guess based on sex alone. The audit tool I built along the way checks other screening models for the same faults.
 
@@ -22,7 +20,7 @@ Can a photo of your eyelid or a fingertip sensor reveal anaemia? I tried six app
 </td>
 <td width="50%" valign="top">
 
-### [CareBridge](https://github.com/ItsTheDemiGod/carebridge)
+<a href="https://github.com/ItsTheDemiGod/carebridge"><img width="100%" alt="CareBridge" src="https://raw.githubusercontent.com/ItsTheDemiGod/ItsTheDemiGod/output/tile-carebridge.svg"></a>
 
 Turns a discharge summary or prescription into a plain explanation in English, Tamil or Hindi, with a daily medicine schedule. It runs on a local model. Class prototype, not medical advice. [See the demo](https://itsthedemigod.github.io/carebridge/).
 
@@ -33,7 +31,7 @@ Turns a discharge summary or prescription into a plain explanation in English, T
 <tr>
 <td width="50%" valign="top">
 
-### [PallorShift](https://github.com/ItsTheDemiGod/PallorShift)
+<a href="https://github.com/ItsTheDemiGod/PallorShift"><img width="100%" alt="PallorShift" src="https://raw.githubusercontent.com/ItsTheDemiGod/ItsTheDemiGod/output/tile-pallorshift.svg"></a>
 
 Why do anaemia photo models fail in new places? This study tests whether skin tone, lighting and camera colour are to blame, using datasets from India and Ghana.
 
@@ -42,7 +40,7 @@ Why do anaemia photo models fail in new places? This study tests whether skin to
 </td>
 <td width="50%" valign="top">
 
-### [EvidenceWeave](https://github.com/ItsTheDemiGod/evidenceweave)
+<a href="https://github.com/ItsTheDemiGod/evidenceweave"><img width="100%" alt="EvidenceWeave" src="https://raw.githubusercontent.com/ItsTheDemiGod/ItsTheDemiGod/output/tile-evidenceweave.svg"></a>
 
 Reads server logs and reconstructs an attack. Fixed rules find the facts, a local LLM writes them up, and a verifier removes sentences it can't support. Tested on synthetic cases.
 
@@ -53,7 +51,7 @@ Reads server logs and reconstructs an attack. Fixed rules find the facts, a loca
 <tr>
 <td width="50%" valign="top">
 
-### [Tabular clinical benchmark](https://github.com/ItsTheDemiGod/tabular-clinical-benchmark)
+<a href="https://github.com/ItsTheDemiGod/tabular-clinical-benchmark"><img width="100%" alt="Tabular clinical benchmark" src="https://raw.githubusercontent.com/ItsTheDemiGod/ItsTheDemiGod/output/tile-benchmark.svg"></a>
 
 Code for my paper "When Does Deep Learning Help on Small Clinical Tabular Data?", which compares deep and classical models on five clinical datasets.
 
@@ -62,7 +60,7 @@ Code for my paper "When Does Deep Learning Help on Small Clinical Tabular Data?"
 </td>
 <td width="50%" valign="top">
 
-### [CanSat ground control](https://github.com/ItsTheDemiGod/cansat-gcs-Indian-Space-Internship-2026-Project-2)
+<a href="https://github.com/ItsTheDemiGod/cansat-gcs-Indian-Space-Internship-2026-Project-2"><img width="100%" alt="CanSat ground control" src="https://raw.githubusercontent.com/ItsTheDemiGod/ItsTheDemiGod/output/tile-cansat.svg"></a>
 
 A browser dashboard for a can-sized satellite, with live telemetry, GPS tracking and a 3D orientation view. Built during my India Space Lab internship.
 
@@ -73,7 +71,7 @@ A browser dashboard for a can-sized satellite, with live telemetry, GPS tracking
 </table>
 
 <details>
-<summary><b>More projects</b></summary>
+<summary><b>💿 B-sides (more projects)</b></summary>
 <br>
 
 - [ChainOfProof](https://github.com/ItsTheDemiGod/chainofproof): a digital forensics agent that cites evidence for every claim (in progress)
@@ -87,14 +85,14 @@ Without a public repo: **FairLens 2.0**, a healthcare AI bias audit platform for
 
 </details>
 
-## Tools I use
+## 🎛️ The gear
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://skillicons.dev/icons?i=py,pytorch,tensorflow,sklearn,opencv,fastapi,ts,js,react,tailwind,vite,nodejs,flutter,unity,supabase,mongodb,mysql,git&perline=9&theme=dark">
   <img alt="Python, PyTorch, TensorFlow, scikit-learn, OpenCV, FastAPI, TypeScript, JavaScript, React, Tailwind CSS, Vite, Node.js, Flutter, Unity, Supabase, MongoDB, MySQL and Git" src="https://skillicons.dev/icons?i=py,pytorch,tensorflow,sklearn,opencv,fastapi,ts,js,react,tailwind,vite,nodejs,flutter,unity,supabase,mongodb,mysql,git&perline=9&theme=light">
 </picture>
 
-## Contributions
+## 🐍 Snake eats my commits
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ItsTheDemiGod/ItsTheDemiGod/output/github-snake-dark.svg">

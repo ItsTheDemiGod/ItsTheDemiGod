@@ -21,10 +21,10 @@ jobs:
         with:
           github_user_name: ItsTheDemiGod
           outputs: |
-            dist/github-snake.svg
-            dist/github-snake-dark.svg?palette=github-dark
+            dist/github-snake.svg?color_snake=#8b5cf6&color_dots=#ebedf0,#ffd93d,#ff9f1c,#ff5d8f,#ef3340
+            dist/github-snake-dark.svg?color_snake=#19c9b5&color_dots=#2a2140,#ffd93d,#ff9f1c,#ff5d8f,#ef3340
 
-      - name: Draw profile card
+      - name: Draw hero and project tiles
         # The snake action may leave dist/ owned by root
         run: sudo -E python3 card.py dist
         env:

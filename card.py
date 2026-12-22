@@ -1,4 +1,4 @@
-"""Draws the profile card (dark and light SVG) from the public GitHub API. Standard library only."""
+"""Draws the profile art (hero and project tiles) as animated SVG. Standard library only."""
 import json
 import math
 import os
@@ -10,13 +10,150 @@ from pathlib import Path
 from xml.sax.saxutils import escape
 
 USER = "ItsTheDemiGod"
-W, H = 840, 430
-THEMES = {
-    "dark": dict(bg="#0d1117", bar="#161b22", line="#30363d", text="#e6edf3", dim="#8b949e", accent="#ff7b72",
-                 langs=["#ff7b72", "#79c0ff", "#d2a8ff", "#7ee787", "#ffa657", "#8b949e"]),
-    "light": dict(bg="#ffffff", bar="#f6f8fa", line="#d0d7de", text="#1f2328", dim="#59636e", accent="#cf222e",
-                  langs=["#cf222e", "#0969da", "#8250df", "#1a7f37", "#bc4c00", "#59636e"]),
-}
+INK, CREAM, PINK, ORANGE, YELLOW, TEAL, PURPLE, RED = (
+    "#1b1033", "#fff4dc", "#ff5d8f", "#ff9f1c", "#ffd93d", "#19c9b5", "#8b5cf6", "#ef3340")
+
+# 7-row pixel letters, one string per row
+FONT = {k: v.split("/") for k, v in {
+    "A": ".###./#...#/#...#/#####/#...#/#...#/#...#", "B": "####./#...#/#...#/####./#...#/#...#/####.",
+    "C": ".####/#..../#..../#..../#..../#..../.####", "D": "####./#...#/#...#/#...#/#...#/#...#/####.",
+    "E": "#####/#..../#..../####./#..../#..../#####", "F": "#####/#..../#..../####./#..../#..../#....",
+    "G": ".####/#..../#..../#..##/#...#/#...#/.####", "H": "#...#/#...#/#...#/#####/#...#/#...#/#...#",
+    "I": "###/.#./.#./.#./.#./.#./###", "L": "#..../#..../#..../#..../#..../#..../#####",
+    "M": "#...#/##.##/#.#.#/#.#.#/#...#/#...#/#...#", "N": "#...#/##..#/##..#/#.#.#/#..##/#..##/#...#",
+    "O": ".###./#...#/#...#/#...#/#...#/#...#/.###.", "P": "####./#...#/#...#/####./#..../#..../#....",
+    "R": "####./#...#/#...#/####./#.#../#..#./#...#", "S": ".####/#..../#..../.###./....#/....#/####.",
+    "T": "#####/..#../..#../..#../..#../..#../..#..", "V": "#...#/#...#/#...#/#...#/#...#/.#.#./..#..",
+    "W": "#...#/#...#/#...#/#.#.#/#.#.#/##.##/#...#", " ": ".../.../.../.../.../.../...",
+}.items()}
+
+STYLE = f'''<style>
+text {{ font: 700 15px ui-sans-serif, "Segoe UI", system-ui, Helvetica, Arial, sans-serif; fill: {INK}; }}
+g[class], rect[class] {{ transform-box: fill-box; transform-origin: center; }}
+.bob {{ animation: bob 1.6s ease-in-out infinite alternate; }}
+.rock {{ animation: rock 1.2s ease-in-out infinite alternate; }}
+.spin {{ transform-box: view-box; transform-origin: 640px 190px; animation: spin 80s linear infinite; }}
+.eq {{ transform-origin: bottom; animation: eq .8s ease-in-out infinite alternate; }}
+.blink {{ animation: blink 4s infinite; }}
+.slide {{ animation: slide 2.4s ease-in-out infinite alternate; }}
+@keyframes bob {{ to {{ transform: translateY(-7px); }} }}
+@keyframes rock {{ from {{ transform: rotate(-7deg); }} to {{ transform: rotate(7deg); }} }}
+@keyframes spin {{ to {{ transform: rotate(360deg); }} }}
+@keyframes eq {{ to {{ transform: scaleY(.88); }} }}
+@keyframes blink {{ 0%, 92%, 100% {{ transform: scaleY(1); }} 96% {{ transform: scaleY(.08); }} }}
+@keyframes slide {{ from {{ transform: translateX(-55px); }} to {{ transform: translateX(55px); }} }}
+@media (prefers-reduced-motion: reduce) {{ * {{ animation: none !important; }} }}
+</style>'''
+
+
+def pixel_width(word):
+    return sum(len(FONT[ch][0]) + 1 for ch in word) - 1
+
+
+def pixel_text(word, x, y, size, fill, depth):
+    """Chunky pixel lettering with a solid drop shadow; each letter bobs on its own beat."""
+    out = ""
+    for i, ch in enumerate(word):
+        d = "".join(f"M{x + c * size:.1f} {y + r * size:.1f}h{size:.1f}v{size:.1f}h-{size:.1f}z"
+                    for r, row in enumerate(FONT[ch]) for c, bit in enumerate(row) if bit == "#")
+        if d:
+            shadow = "".join(f'<path d="{d}" transform="translate({s} {s})"/>' for s in range(2, depth + 1, 2))
+            out += (f'<g class="bob" style="animation-delay:-{i * .23:.2f}s">'
+                    f'<g fill="{INK}" stroke="{INK}" stroke-width="{size * .7:.1f}">{shadow}<path d="{d}"/></g>'
+                    f'<path d="{d}" fill="{fill}" stroke="{fill}" stroke-width=".6"/></g>')
+        x += (len(FONT[ch][0]) + 1) * size
+    return out
+
+
+def svg(w, h, label, body, extra=""):
+    doc = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" '
+           f'aria-label="{escape(label)}">{STYLE}{extra}<clipPath id="c"><rect width="{w}" height="{h}" rx="18"/></clipPath>'
+           f'<g clip-path="url(#c)">{body}</g>'
+           f'<rect x="3" y="3" width="{w - 6}" height="{h - 6}" rx="16" fill="none" stroke="{INK}" stroke-width="6"/></svg>')
+    ET.fromstring(doc)  # never publish art that does not parse
+    return doc
+
+
+MASCOT = f'''<g class="bob" stroke="{INK}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+<path d="M600 275v42h-20M680 275v42h20" fill="none"/>
+<path d="M535 205q-34 6-40-34M745 205q34-6 44-52" fill="none"/>
+<circle cx="495" cy="164" r="10" fill="{CREAM}"/><circle cx="789" cy="146" r="10" fill="{CREAM}"/>
+<ellipse cx="640" cy="195" rx="112" ry="90" fill="{RED}"/>
+<ellipse cx="640" cy="206" rx="76" ry="54" fill="#c81e3a" stroke="none"/>
+<path d="M534 175C534 60 746 60 746 175" fill="none" stroke-width="13"/>
+<rect x="514" y="160" width="32" height="58" rx="13" fill="{TEAL}"/><rect x="734" y="160" width="32" height="58" rx="13" fill="{TEAL}"/>
+<path d="M568 168h144l-8 34q-4 14-20 14h-14q-14 0-18-14l-6-20h-12l-6 20q-4 14-18 14h-14q-16 0-20-14z" fill="{INK}"/>
+<path d="M588 181l-6 20M601 181l-6 20M664 181l-6 20M677 181l-6 20" stroke="{CREAM}" stroke-width="4"/>
+<path d="M606 238q34 30 68 0" fill="{CREAM}"/>
+</g>'''
+
+
+def hero(repos):
+    rays = "".join(f'<path d="M640 190L{640 + 900 * a} {190 + 900 * b}L{640 + 900 * c} {190 + 900 * d}z"/>'
+                   for a, b, c, d in RAYS)
+    stickers, x = "", 38
+    for word, color, tilt in (("HEALTH AI", TEAL, -3), ("LLM AGENTS", PINK, 2), ("FULL STACK", CREAM, -2)):
+        w = len(word) * 10.5 + 26
+        stickers += (f'<g transform="rotate({tilt} {x + w / 2} 262)"><rect x="{x + 4}" y="248" width="{w}" height="36" rx="9" fill="{INK}"/>'
+                     f'<rect x="{x}" y="244" width="{w}" height="36" rx="9" fill="{color}" stroke="{INK}" stroke-width="3"/>'
+                     f'<text x="{x + w / 2}" y="268" text-anchor="middle" textLength="{w - 26}">{word}</text></g>')
+        x += w + 12
+
+    langs = Counter(r["language"] for r in repos if r["language"]).most_common()
+    top = langs[:5] + ([("Other", sum(n for _, n in langs[5:]))] if langs[5:] else [])
+    peak, columns = max((n for _, n in top), default=1), ""
+    for i, ((name, n), color) in enumerate(zip(top, (PINK, ORANGE, YELLOW, TEAL, PURPLE, CREAM))):
+        cx = 38 + i * 128
+        blocks = "".join(f'<rect x="{cx}" y="{470 - b * 9}" width="104" height="7" rx="2"/>'
+                         for b in range(max(1, round(n * 11 / peak))))
+        label = f"{name.replace('Jupyter Notebook', 'Jupyter')} {n}"
+        columns += (f'<g class="eq" fill="{color}" style="animation-delay:-{i * .31:.2f}s">{blocks}</g>'
+                    f'<text x="{cx + 52}" y="497" text-anchor="middle" style="fill:{CREAM}">{escape(label)}</text>')
+
+    news = "  ★  ".join(["NOW PLAYING", *(r["name"] for r in repos[:3]), f"{len(repos)} PUBLIC REPOS"]) + "  ★  "
+    loop = len(news) * 11
+    ticker = "".join(f'<text x="{k * loop}" y="541" textLength="{loop}" xml:space="preserve" style="font-size:17px">{escape(news)}</text>'
+                     for k in range(3))
+    move = (f'<style>.tick {{ animation: tick {loop / 45:.0f}s linear infinite; }} '
+            f'@keyframes tick {{ to {{ transform: translateX(-{loop}px); }} }}</style>')
+    body = f'''<rect width="840" height="560" fill="{YELLOW}"/><g class="spin" fill="{ORANGE}">{rays}</g>
+{MASCOT}{pixel_text("DEMIAN", 38, 40, 10, PINK, 10)}{pixel_text("SHARWIN", 38, 138, 10, CREAM, 10)}{stickers}
+<rect y="334" width="840" height="180" fill="{INK}"/>
+<text x="38" y="361" style="fill:{CREAM}">B.Tech AI &amp; ML, Karunya Institute, 2023-2027. Coimbatore, India.</text>
+{columns}
+<rect y="514" width="840" height="46" fill="{TEAL}"/><path d="M0 514H840" stroke="{INK}" stroke-width="6"/><g class="tick">{ticker}</g>'''
+    return svg(840, 560, "Demian Sharwin: health AI, LLM agents, full stack", body, move)
+
+
+# Twelve sunburst wedges as (x1, y1, x2, y2) unit vectors
+RAYS = [tuple(round(f(math.radians(i * 30 + o)), 4) for o in (0, 15) for f in (math.cos, math.sin)) for i in range(12)]
+
+S = f'stroke="{INK}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"'
+# name: (file, title, background, title colour, artwork centred on x=200, y=58)
+TILES = [
+    ("hemosight", "HEMOSIGHT", PINK, YELLOW, f'''<g class="blink" {S}><path d="M130 58Q200-8 270 58Q200 124 130 58z" fill="{CREAM}"/>
+<circle cx="200" cy="58" r="27" fill="{TEAL}"/><circle cx="200" cy="58" r="11" fill="{INK}"/><circle cx="210" cy="48" r="5" fill="{CREAM}" stroke="none"/></g>'''),
+    ("carebridge", "CAREBRIDGE", TEAL, CREAM, f'''<g class="rock" {S}><rect x="135" y="34" width="130" height="50" rx="25" fill="{CREAM}"/>
+<path d="M200 34h40a25 25 0 0 1 0 50h-40z" fill="{RED}"/><path d="M160 50h22" stroke="{PINK}"/></g>'''),
+    ("pallorshift", "PALLORSHIFT", ORANGE, CREAM, f'''<g {S}><circle cx="120" cy="58" r="33" fill="#8d4a2f"/><circle cx="173" cy="58" r="33" fill="#c47a52"/>
+<circle cx="227" cy="58" r="33" fill="#e8ab84"/><circle cx="280" cy="58" r="33" fill="#fbdcc4"/>
+<rect class="slide" x="162" y="17" width="76" height="82" rx="10" fill="none" stroke-width="7"/></g>'''),
+    ("evidenceweave", "EVIDENCEWEAVE", PURPLE, YELLOW, f'''<rect x="95" y="16" width="210" height="84" rx="8" fill="{INK}"/>
+<path d="M112 36h90M112 54h150M112 72h70M112 88h120" stroke="{TEAL}" stroke-width="6" stroke-linecap="round"/><path d="M216 36h50" stroke="{PINK}" stroke-width="6" stroke-linecap="round"/>
+<g class="slide" {S}><path d="M222 76l22 22" stroke="{ORANGE}" stroke-width="13"/><circle cx="200" cy="54" r="28" fill="{YELLOW}" fill-opacity=".45" stroke="{CREAM}" stroke-width="7"/></g>'''),
+    ("benchmark", "CLINICAL BENCH", YELLOW, PINK, f'<path d="M105 100h190" {S}/>' + "".join(
+        f'<rect class="eq" style="animation-delay:-{i * .3:.1f}s" x="{118 + i * 35}" y="{100 - h}" width="25" height="{h}" fill="{c}" {S}/>'
+        for i, (h, c) in enumerate(((42, TEAL), (76, PINK), (58, PURPLE), (84, ORANGE), (34, RED))))),
+    ("cansat", "CANSAT GCS", "#3b82f6", YELLOW, f'''<g class="rock" {S}><path d="M145 48Q200-26 255 48Q236 36 218 48Q200 36 182 48Q164 36 145 48z" fill="{PINK}"/>
+<path d="M147 48l38 26M253 48l-38 26" fill="none" stroke-width="3"/><rect x="180" y="70" width="40" height="38" rx="6" fill="{CREAM}"/><path d="M180 88h40" stroke="{TEAL}"/></g>'''),
+]
+
+
+def tile(title, bg, color, art):
+    size = min(5, 350 / pixel_width(title))
+    dots = f'<pattern id="d" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="2.5" fill="{INK}" fill-opacity=".16"/></pattern>'
+    return svg(400, 180, title.title(), f'<rect width="400" height="180" fill="{bg}"/><rect width="400" height="180" fill="url(#d)"/>{art}'
+               + pixel_text(title, (400 - pixel_width(title) * size) / 2 - 2, 128, size, color, 4), dots)
 
 
 def fetch_repos():
@@ -29,77 +166,13 @@ def fetch_repos():
         return [r for r in json.load(res) if not r["fork"] and r["name"] != USER]
 
 
-def pulse_path():
-    """A PPG-like pulse wave: a tall systolic peak, then the smaller dicrotic bump."""
-    points = []
-    for x in range(0, W + 1, 3):
-        t = (x % 140) / 140
-        y = 46 * math.exp(-((t - 0.25) / 0.075) ** 2) + 17 * math.exp(-((t - 0.52) / 0.09) ** 2)
-        points.append(f"{x},{178 - y:.1f}")
-    return "M" + " L".join(points)
-
-
-def render(repos, c):
-    langs = Counter(r["language"] for r in repos if r["language"]).most_common()
-    top = langs[:5]
-    if other := sum(n for _, n in langs[5:]):
-        top.append(("Other", other))
-    total = sum(n for _, n in top) or 1
-
-    bar, legend, x, lx = "", "", 32.0, 32.0
-    for (name, n), color in zip(top, c["langs"]):
-        w = (W - 64) * n / total
-        bar += f'<rect x="{x:.1f}" y="366" width="{max(w - 3, 1):.1f}" height="8" rx="2" fill="{color}"/>'
-        label = f"{name.replace('Jupyter Notebook', 'Jupyter')} {n}"
-        legend += (f'<circle cx="{lx + 4:.1f}" cy="397" r="4" fill="{color}"/>'
-                   f'<text x="{lx + 14:.1f}" y="402" class="dim">{escape(label)}</text>')
-        x, lx = x + w, lx + 14 + len(label) * 8.5 + 24
-
-    rows = [
-        ("studying", "B.Tech AI & ML, Karunya Institute, 2023-2027"),
-        ("based in", "Coimbatore, India"),
-        ("works on", "health AI, audit tools, local LLM agents"),
-        ("latest", ", ".join(r["name"] for r in repos[:3])[:78]),
-        ("repos", f"{len(repos)} public, by main language:"),
-    ]
-    info = "".join(f'<text x="32" y="{224 + i * 27}" class="key">{k}</text>'
-                   f'<text x="136" y="{224 + i * 27}">{escape(v)}</text>' for i, (k, v) in enumerate(rows))
-    pulse = pulse_path()
-    svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-label="Demian Sharwin, health AI and full-stack developer">
-<style>
-text {{ font: 15px ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; fill: {c["text"]}; }}
-.key {{ fill: {c["accent"]}; }}
-.dim {{ font-size: 14px; fill: {c["dim"]}; }}
-.name {{ font-size: 38px; font-weight: 700; }}
-.sweep {{ stroke-dasharray: 160 840; animation: sweep 7s linear infinite; }}
-@keyframes sweep {{ from {{ stroke-dashoffset: 1000; }} to {{ stroke-dashoffset: 0; }} }}
-@media (prefers-reduced-motion: reduce) {{ .sweep {{ animation: none; stroke-dasharray: none; }} }}
-</style>
-<clipPath id="card"><rect width="{W}" height="{H}" rx="10"/></clipPath>
-<g clip-path="url(#card)">
-<rect width="{W}" height="{H}" fill="{c["bg"]}"/>
-<rect width="{W}" height="36" fill="{c["bar"]}"/>
-<path d="M0 36H{W}" stroke="{c["line"]}"/>
-<g fill="{c["line"]}"><circle cx="22" cy="18" r="6"/><circle cx="42" cy="18" r="6"/><circle cx="62" cy="18" r="6"/></g>
-<text x="{W / 2}" y="23" text-anchor="middle" class="dim">demian@github: ~</text>
-<text x="32" y="92" class="name">Demian Sharwin</text>
-<g fill="none" stroke-width="2" stroke-linejoin="round">
-<path d="{pulse}" stroke="{c["line"]}"/>
-<path d="{pulse}" stroke="{c["accent"]}" pathLength="1000" class="sweep"/>
-</g>
-{info}
-{bar}{legend}
-</g>
-<rect x=".5" y=".5" width="{W - 1}" height="{H - 1}" rx="10" fill="none" stroke="{c["line"]}"/>
-</svg>'''
-    ET.fromstring(svg)  # never publish a card that does not parse
-    return svg
+def draw(repos, out):
+    assert repos, "GitHub returned no repositories"
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "hero.svg").write_text(hero(repos), encoding="utf-8")
+    for name, *spec in TILES:
+        (out / f"tile-{name}.svg").write_text(tile(*spec), encoding="utf-8")
 
 
 if __name__ == "__main__":
-    out = Path(sys.argv[1] if len(sys.argv) > 1 else "dist")
-    out.mkdir(parents=True, exist_ok=True)
-    repos = fetch_repos()
-    assert repos, "GitHub returned no repositories"
-    for theme, colors in THEMES.items():
-        (out / f"card-{theme}.svg").write_text(render(repos, colors), encoding="utf-8")
+    draw(fetch_repos(), Path(sys.argv[1] if len(sys.argv) > 1 else "dist"))
