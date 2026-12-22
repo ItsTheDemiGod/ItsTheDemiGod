@@ -10,6 +10,7 @@ from pathlib import Path
 from xml.sax.saxutils import escape
 
 USER = "ItsTheDemiGod"
+HIDDEN = {"PallorShift"}  # never named in the ticker
 INK, CREAM, PINK, ORANGE, YELLOW, TEAL, PURPLE, RED = (
     "#1b1033", "#fff4dc", "#ff5d8f", "#ff9f1c", "#ffd93d", "#19c9b5", "#8b5cf6", "#ef3340")
 
@@ -24,7 +25,7 @@ FONT = {k: v.split("/") for k, v in {
     "O": ".###./#...#/#...#/#...#/#...#/#...#/.###.", "P": "####./#...#/#...#/####./#..../#..../#....",
     "R": "####./#...#/#...#/####./#.#../#..#./#...#", "S": ".####/#..../#..../.###./....#/....#/####.",
     "T": "#####/..#../..#../..#../..#../..#../..#..", "V": "#...#/#...#/#...#/#...#/#...#/.#.#./..#..",
-    "W": "#...#/#...#/#...#/#.#.#/#.#.#/##.##/#...#", " ": ".../.../.../.../.../.../...",
+    "W": "#...#/#...#/#...#/#.#.#/#.#.#/##.##/#...#", "-": "..../..../..../####/..../..../....", " ": ".../.../.../.../.../.../...",
 }.items()}
 
 STYLE = f'''<style>
@@ -110,7 +111,7 @@ def hero(repos):
         columns += (f'<g class="eq" fill="{color}" style="animation-delay:-{i * .31:.2f}s">{blocks}</g>'
                     f'<text x="{cx + 52}" y="497" text-anchor="middle" style="fill:{CREAM}">{escape(label)}</text>')
 
-    news = "  ★  ".join(["NOW PLAYING", *(r["name"] for r in repos[:3]), f"{len(repos)} PUBLIC REPOS"]) + "  ★  "
+    news = "  ★  ".join(["NOW PLAYING", *[r["name"] for r in repos if r["language"] and r["name"] not in HIDDEN][:3], f"{len(repos)} PUBLIC REPOS"]) + "  ★  "
     loop = len(news) * 11
     ticker = "".join(f'<text x="{k * loop}" y="541" textLength="{loop}" xml:space="preserve" style="font-size:17px">{escape(news)}</text>'
                      for k in range(3))
@@ -135,9 +136,10 @@ TILES = [
 <circle cx="200" cy="58" r="27" fill="{TEAL}"/><circle cx="200" cy="58" r="11" fill="{INK}"/><circle cx="210" cy="48" r="5" fill="{CREAM}" stroke="none"/></g>'''),
     ("carebridge", "CAREBRIDGE", TEAL, CREAM, f'''<g class="rock" {S}><rect x="135" y="34" width="130" height="50" rx="25" fill="{CREAM}"/>
 <path d="M200 34h40a25 25 0 0 1 0 50h-40z" fill="{RED}"/><path d="M160 50h22" stroke="{PINK}"/></g>'''),
-    ("pallorshift", "PALLORSHIFT", ORANGE, CREAM, f'''<g {S}><circle cx="120" cy="58" r="33" fill="#8d4a2f"/><circle cx="173" cy="58" r="33" fill="#c47a52"/>
-<circle cx="227" cy="58" r="33" fill="#e8ab84"/><circle cx="280" cy="58" r="33" fill="#fbdcc4"/>
-<rect class="slide" x="162" y="17" width="76" height="82" rx="10" fill="none" stroke-width="7"/></g>'''),
+    ("gclahe", "G-CLAHE", ORANGE, CREAM, f'''<rect x="130" y="12" width="140" height="94" rx="10" fill="{INK}"/>
+<g fill="none" stroke="{CREAM}" stroke-width="6" stroke-linecap="round"><path d="M200 22v74"/>
+<path d="M190 34q-38-4-42 18M190 50q-32-2-36 18M190 66q-26 0-30 18M210 34q38-4 42 18M210 50q32-2 36 18M210 66q26 0 30 18"/></g>
+<g class="slide"><rect x="182" y="12" width="36" height="94" fill="{TEAL}" fill-opacity=".45"/><path d="M182 12v94M218 12v94" stroke="{TEAL}" stroke-width="4"/></g>'''),
     ("evidenceweave", "EVIDENCEWEAVE", PURPLE, YELLOW, f'''<rect x="95" y="16" width="210" height="84" rx="8" fill="{INK}"/>
 <path d="M112 36h90M112 54h150M112 72h70M112 88h120" stroke="{TEAL}" stroke-width="6" stroke-linecap="round"/><path d="M216 36h50" stroke="{PINK}" stroke-width="6" stroke-linecap="round"/>
 <g class="slide" {S}><path d="M222 76l22 22" stroke="{ORANGE}" stroke-width="13"/><circle cx="200" cy="54" r="28" fill="{YELLOW}" fill-opacity=".45" stroke="{CREAM}" stroke-width="7"/></g>'''),

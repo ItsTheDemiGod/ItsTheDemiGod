@@ -30,11 +30,11 @@ Turns a discharge summary or prescription into a plain explanation in English, T
 <tr>
 <td width="50%" valign="top">
 
-<a href="https://github.com/ItsTheDemiGod/PallorShift"><img width="100%" alt="PallorShift" src="https://raw.githubusercontent.com/ItsTheDemiGod/ItsTheDemiGod/output/tile-pallorshift.svg"></a>
+<a href="https://github.com/ItsTheDemiGod/g-clahe-project"><img width="100%" alt="G-CLAHE" src="https://raw.githubusercontent.com/ItsTheDemiGod/ItsTheDemiGod/output/tile-gclahe.svg"></a>
 
-Why do anaemia photo models fail in new places? This study tests whether skin tone, lighting and camera colour are to blame, using datasets from India and Ghana.
+Makes faint details in X-ray images easier to see. It tunes the contrast automatically and compares the result with standard methods. The topic of my 2025 conference paper.
 
-`Python` `PyTorch`
+`Python` `OpenCV`
 
 </td>
 <td width="50%" valign="top">
@@ -74,7 +74,6 @@ A browser dashboard for a can-sized satellite, with live telemetry, GPS tracking
 <br>
 
 - [ChainOfProof](https://github.com/ItsTheDemiGod/chainofproof): a digital forensics agent that cites evidence for every claim (in progress)
-- [G-CLAHE](https://github.com/ItsTheDemiGod/g-clahe-project): contrast enhancement for X-ray images, the topic of my 2025 conference paper
 - [AR Target Shooter](https://github.com/ItsTheDemiGod/ARTargetShooter): an augmented reality game made in Unity
 - [StudyTracker Pro](https://github.com/ItsTheDemiGod/Study-Tracker-Extension): a Chrome extension for study time, breaks and blocking distractions
 - [Campus complaint tracker](https://github.com/ItsTheDemiGod/campus-complaint-tracker): a ticket system with AI triage
