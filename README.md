@@ -1,6 +1,5 @@
 <img width="100%" alt="Demian Sharwin. B.Tech AI and ML student at Karunya Institute, Coimbatore, India. Works on health AI, LLM agents and full-stack apps." src="https://raw.githubusercontent.com/ItsTheDemiGod/ItsTheDemiGod/output/hero.svg">
 
-
 **I build AI for healthcare, then try to break it.** Sometimes it breaks, and I publish that too.
 
 [LinkedIn](https://linkedin.com/in/Itsdesh) &nbsp;·&nbsp; [CareBridge demo](https://itsthedemigod.github.io/carebridge/)
@@ -87,10 +86,7 @@ Without a public repo: **FairLens 2.0**, a healthcare AI bias audit platform for
 
 ## 🎛️ The gear
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://skillicons.dev/icons?i=py,pytorch,tensorflow,sklearn,opencv,fastapi,ts,js,react,tailwind,vite,nodejs,flutter,unity,supabase,mongodb,mysql,git&perline=9&theme=dark">
-  <img alt="Python, PyTorch, TensorFlow, scikit-learn, OpenCV, FastAPI, TypeScript, JavaScript, React, Tailwind CSS, Vite, Node.js, Flutter, Unity, Supabase, MongoDB, MySQL and Git" src="https://skillicons.dev/icons?i=py,pytorch,tensorflow,sklearn,opencv,fastapi,ts,js,react,tailwind,vite,nodejs,flutter,unity,supabase,mongodb,mysql,git&perline=9&theme=light">
-</picture>
+<img alt="Python, PyTorch, TensorFlow, scikit-learn, OpenCV, FastAPI, TypeScript, JavaScript, React, Tailwind CSS, Vite, Node.js, Flutter, Unity, Supabase, MongoDB, MySQL and Git" src="https://skillicons.dev/icons?i=py,pytorch,tensorflow,sklearn,opencv,fastapi,ts,js,react,tailwind,vite,nodejs,flutter,unity,supabase,mongodb,mysql,git&perline=9&theme=dark">
 
 ## 🐍 Snake eats my commits
 
